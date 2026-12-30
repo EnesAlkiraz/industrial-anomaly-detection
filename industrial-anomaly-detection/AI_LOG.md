@@ -1,0 +1,57 @@
+# Yapay Zekâ Kullanım Günlüğü
+
+- **Hazırlayan:** Enes Alkiraz
+- **Öğrenci No:** 25019921033
+- **Proje:** Autoencoder Tabanlı Endüstriyel Anomali Tespit Sistemi
+- **Tarih:** 30.12.2026
+
+## 1. Yapay Zekâ Kullanımı
+
+| Araç / Model | Kullanıldığı Aşama | Kullanım Amacı |
+| --- | --- | --- |
+| Cursor / Grok Build | Veri seti üretimi | 1.650 kayıtlık sentetik veri setini üreten `generate_dataset.py` dosyasının yazılması, arşiv metinlerinin yerleştirilmesi ve normal aralık kontrolü |
+| Cursor / Grok Build | Model eğitimi ve değerlendirme | `train.py` ile veri bölme, 6.217 parametreli Autoencoder, MSE / MAE / Huber deneyleri, eşik hesabı, `results.csv`, grafikler ve model kaydı |
+| Cursor / Grok Build | Tahmin ve testler | `predict.py` ile girdi doğrulama, dokuz test senaryosu, bakım/arşiv alanlarının yok sayılması ve kaydetme-yükleme eşleşme kontrolü |
+| Cursor / Grok Build | Dokümantasyon | README.md ve AI_LOG.md şablonlarının oluşturulması; deney çıktılarının, 7 teknik sorunun ve doğrulama sonuçlarının belgelere işlenmesi |
+
+**Verilen temel istem (prompt):**
+
+> Python, TensorFlow/Keras ve Scikit-Learn kullanarak Autoencoder tabanlı bir Endüstriyel Anomali Tespit Sistemi projesi oluşturacağız. Tüm kodlar çalışır, temiz ve modüler olsun. `generate_dataset.py` toplam 1.650 kayıt (1.500 normal Is_Anomaly=0, 150 anomali Is_Anomaly=1) üretsin ve `factory_dataset.csv` olarak kaydetsin. Sensör sütunları ve normal aralıklar: Temperature (35-65), Vibration (0.1-1.5), Pressure (2-5), Motor_RPM (1000-1800), Current (5-15), Working_Hours (1-24). Anomalilerde en az 3 farklı arıza senaryosu olsun. Diğer sütunlar Record_ID, Machine_ID, Is_Anomaly, Maintenance_Note ve Archived_Task olsun. Maintenance_Note ve Archived_Task alanlarına A-101 ile A-108 arasındaki arşiv kayıtları dağıtılsın; bu alanlar yalnızca veri seti çeşitliliği için kullanılsın, model eğitiminde kullanılmasın. `train.py` yalnızca 6 sensör sütununu özellik olarak kullansın; Record_ID, Machine_ID, Is_Anomaly, Maintenance_Note ve Archived_Task sütunlarını model dışı bıraksın. Normal kayıtlar yüzde 70 eğitim, yüzde 10 doğrulama ve yüzde 20 test olarak bölünsün; 150 anomalili kaydın tamamı test kümesine eklensin. StandardScaler yalnızca eğitim kümesine uydurulsun. Autoencoder mimarisi Input(6) → Dense(64, relu) → Dense(32, relu) → Dense(16, relu) → Dense(3, relu, Bottleneck) → Dense(16, relu) → Dense(32, relu) → Dense(64, relu) → Dense(6, linear) olsun. Toplam parametre sayısı hesaplanıp `model.summary()` ile doğrulansın. Aynı mimari ve aynı başlangıç ağırlıklarıyla Model A (MSE), Model B (MAE) ve Model C (Huber Loss, delta=1.0) eğitilsin. Hiperparametreler Adam(lr=0.001), 20 epoch ve batch_size=32 olsun. Eşik, doğrulama hatalarının 95. yüzdeliği olsun; test verisi eğitimde veya eşik belirlemede kullanılmasın. Accuracy, Precision, Recall, F1-Score, MSE, MAE, eğitim süresi ve eşik `results.csv` dosyasına yazılsın; kayıp, Confusion Matrix ve hata dağılımı grafikleri `plots/` klasörüne kaydedilsin. Doğrulama kümesindeki ortak yeniden oluşturma hatasına göre en başarılı model `anomaly_model.keras`, `scaler.joblib` ve `config.json` olarak kaydedilsin. `predict.py` modeli yeniden eğitmeden yüklesin, geçersiz girdilerde kontrollü hata dönsün ve test senaryolarını çalıştırsın. Kaydetme öncesi ve yeniden yükleme sonrası tahminlerin eşleştiği doğrulansın. README.md ve AI_LOG.md şablonları hazırlansın.
+
+**Kendi verdiğim kararlar:** Model girdisinde yalnızca altı sensör özelliğini kullandım: Temperature, Vibration, Pressure, Motor_RPM, Current ve Working_Hours. Record_ID, Machine_ID, Is_Anomaly, Maintenance_Note ve Archived_Task sütunlarını model dışında bıraktım. A-102 (NLP sınıflandırma), A-104 (personel devam takip arayüzü), A-105 (iki nöronlu Softmax ve Categorical Crossentropy ile 100 epoch), A-106 (satış tahmini) ve A-108 (personel yemek menüsü) kayıtlarını mevcut anomali tespiti kapsamı dışında tuttum; bu metinler yalnızca Archived_Task sütununda duruyor. A-101, A-103 ve A-107 bakım/gözlem notu olarak veri setinde yer alıyor, özellik olarak kullanılmıyor. Mimariyi quizdeki katman düzenine göre 6-64-32-16-3-16-32-64-6 olarak sabitledim; gizli katmanlarda ReLU, çıkışta linear aktivasyon kullandım. Hiperparametreleri Adam öğrenme oranı 0.001, 20 epoch, batch size 32, seed 42 ve Huber delta 1.0 olarak belirledim. Ortak yeniden oluşturma hatasını örnek başına MSE seçtim. Eşiği her model için doğrulama MSE değerlerinin 95. yüzdeliği olarak hesaplattım. Model seçimini doğrulama kümesindeki ortalama MSE’ye göre yaptım; bu ölçüt Model A’yı seçti. Üç örneğe ek olarak aşırı basınç arızasını dördüncü senaryo olarak veri setine ekledim. Çalıştırmaları `.venv` içindeki Python 3.12 ile yaptım.
+
+## 2. Yapılan Düzenlemeler
+
+| Dosya | Yapay Zekânın Ürettiği Hâli | Yaptığım Düzenleme | Gerekçe |
+| --- | --- | --- | --- |
+| `generate_dataset.py` | 1.500 normal ve 150 anomalili kayıt, altı sensör aralığı, arıza senaryoları ve A-101–A-108 metinlerini üreten betik. İlk senaryo adları Türkçe karakter olmadan yazılmıştı. | Senaryo adlarını Aşırı ısınma ve aşırı akım, Yüksek titreşim ve basınç kaybı, Aşırı yüksek devir ve Aşırı basınç olarak Türkçe karakterlerle sabitledim. Normal kayıtlarda A-103, arızalarda A-101 veya A-107 kullanılmasını ve A-102, A-104, A-105, A-106, A-108 kayıtlarının yalnızca Archived_Task alanında kalmasını korudum. | Çıktıların quizdeki Türkçe arıza açıklamalarıyla uyumlu olması ve arşiv metinlerinin model özelliğine dönüşmemesi için. |
+| `train.py` | Veri bölme, ölçekleme, 6.217 parametreli Autoencoder, üç kayıp deneyi, 95. yüzdelik eşik, metrikler, grafikler ve model kaydı. İlk grafiklerde epoch ekseni otomatik işaretleniyordu; oneDNN ayarı yoktu. | `TF_ENABLE_ONEDNN_OPTS=0` ekledim, kayıp grafiğinde epoch işaretlerini 1, 5, 10, 15 ve 20 olarak sabitledim. Özellik listesinin altı sensörle sınırlı kaldığını, dışlanan beş sütunun korunduğunu ve seçimin doğrulama MSE’sine göre yapıldığını kontrol ettim. | Sonuçların tekrarlanabilir olması, grafiklerin okunması ve model kapsamının quiz kararlarıyla aynı kalması için. |
+| `predict.py` | Kayıtlı modeli yükleyen, geçersiz girdide hata dönen ve test senaryolarını çalıştıran betik. İlk sürümde oneDNN ayarı yoktu. | `train.py` ile aynı oneDNN ayarını ekledim. Negatif motor devri, eksik Pressure ve metin Current girdilerinin hata verdiğini; sıfır sensörlerin anomali sayıldığını; bakım/arşiv alanlarının tahmini değiştirmediğini; kaydetme öncesi ve sonrası çıktıların eşleştiğini doğruladım. | Eğitim ve tahmin yolunun aynı sayısal ayarı kullanması ve dokuz senaryonun gerçek çıktıyla kapanması için. |
+| `README.md` | Başlık, kurulum, dosya listesi ve doldurulacak sonuç, test ve soru alanları içeren şablon. | Öğrenci bilgilerimi, `.venv` kurulum adımlarını, dosya yapısını, `results.csv` karşılaştırma tablosunu, grafik bağlantılarını, 9/9 test özetini, kaydetme öncesi/sonrası doğrulamayı ve yedi teknik sorunun gerçek deney cevaplarını işledim. | Teslim belgesinin şablon alanı kalmadan deney çıktılarıyla tamamlanması için. |
+
+## 3. Karşılaşılan Sorunlar ve Çözümleri
+
+| Sorun | Nedeni | Çözüm |
+| --- | --- | --- |
+| Terminalde `python train.py` çalışınca `ModuleNotFoundError: No module named 'matplotlib'`, `python predict.py` çalışınca `ModuleNotFoundError: No module named 'tensorflow'` alındı. | Sistemdeki `python` komutu proje `.venv` ortamını kullanmıyordu. Matplotlib ve TensorFlow sanal ortama kurulmuştu; genel Python kurulumunda bu paketler yoktu. | Komutları `.venv\Scripts\python.exe generate_dataset.py`, `.venv\Scripts\python.exe train.py` ve `.venv\Scripts\python.exe predict.py` biçiminde çalıştırdım. Paketler sanal ortam yorumlayıcısıyla yüklendi ve eğitim ile tahmin tamamlandı. |
+| `.venv\Scripts\Activate.ps1` çalıştırılamadı; PowerShell betik çalıştırma ilkesi etkinleştirmeyi reddetti. | Bu Windows oturumunda PowerShell execution policy, `Activate.ps1` betiğinin yüklenmesine izin vermiyordu. | Ortamı etkinleştirmeden doğrudan `.venv\Scripts\python.exe` kullandım. Böylece sanal ortam paketleri yine devreye girdi. |
+
+## 4. Doğrulama Yöntemleri
+
+| Kontrol | Uygulanan Yöntem | Sonuç |
+| --- | --- | --- |
+| Kayıt sayıları ve normal aralıklar | `generate_dataset.py` çıktısı ve `factory_dataset.csv` sayımı. Normal kayıtlarda her sensörün min-max değeri aralıkla karşılaştırıldı. | Toplam 1.650 kayıt, 1.500 normal ve 150 anomali. Normal Temperature 35.0–65.0, Vibration 0.1–1.5, Pressure 2.0–5.0, Motor_RPM 1000.0–1800.0, Current 5.0–15.0, Working_Hours 1.0–24.0. |
+| Veri bölme oranları ve veri sızıntısı | `train.py` küme boyutları yazdırıldı. StandardScaler yalnızca eğitim kümesine uyduruldu. Anomaliler yalnızca teste eklendi. Is_Anomaly özellik listesine alınmadı. | Eğitim 1.050 normal, doğrulama 150 normal, test 300 normal + 150 anomali. `X_train` girdi ve hedef boyutu (1050, 6). Test verisi eşik hesabına girmedi. |
+| Toplam parametre sayısı | Katman katman girdi × nöron + bias hesabı `model.summary()` ve `model.count_params()` ile karşılaştırıldı. | Hesaplanan toplam, `model.summary()` ve `config.json` değeri **6.217** parametredir. |
+| Aynı başlangıç ağırlıkları | Üç model aynı ağırlık vektörüyle `set_weights` kullanılarak başlatıldı; eşitlik `train.py` içinde kontrol edildi. | Model A, Model B ve Model C aynı başlangıç ağırlıklarıyla eğitime girdi. Seed 42 kullanıldı. |
+| Eşik değerinin doğrulama kümesinden hesaplanması | Her model için doğrulama MSE değerlerinin 95. yüzdeliği alındı. | Model A eşiği 0.033680, Model B eşiği 0.033752, Model C eşiği 0.032334. Test kümesi eşik hesabında kullanılmadı. |
+| Metrikler ve grafikler | `results.csv`, `training_history.csv` ve `plots/` grafikleri incelendi. | Model A Accuracy 0.984444, F1-Score 0.977199, doğrulama MSE 0.012851. Üç modelin Recall değeri 1.0. Kayıp eğrileri, Confusion Matrix’ler ve hata dağılımları `plots/` klasöründe. Üç model toplam **1.980** iterasyon eğitildi. |
+| Geçersiz girdi senaryoları | `predict.py` senaryoları 4, 5 ve 6 çalıştırıldı. | Negatif Motor_RPM, eksik Pressure ve metin Current girdileri HATA mesajıyla reddedildi. |
+| Bakım/arşiv kayıtlarının tahmine etkisi | Aynı sensör değerleriyle M-01 (A-103, A-102) ve M-02 (A-107, A-108) karşılaştırıldı. | İki tahmin de NORMAL ve hata 0.0069. Bakım ve arşiv alanları sonucu değiştirmedi. |
+| Kaydetme ve yeniden yükleme tutarlılığı | `config.json` içindeki `reload_check` çıktıları, yeniden yüklenen model çıktılarıyla karşılaştırıldı. `predict.py` 9. senaryosu çalıştırıldı. | Kaydetme öncesi ve yeniden yükleme sonrası tahminler birebir aynı. `predict.py` sonucu **9/9** test başarılı. |
+
+**Çalışma ortamı:** Python 3.12.16, TensorFlow 2.22.1, Scikit-Learn 1.10.0, İşletim sistemi Windows 10 (10.0.19045)
+
+## 5. Genel Değerlendirme
+
+Cursor / Grok Build, veri üretimi, eğitim, tahmin ve belge iskeletini hızlı kurmama yardım etti. Deneyin asıl kontrolü kodun çalıştırılması ve çıktıların okunmasıyla yapıldı. `model.summary()` ile 6.217 parametreyi, iterasyon hesabıyla 1.980 toplam adımı, `results.csv` ile üç kayıp fonksiyonunu ve `predict.py` ile 9/9 senaryoyu doğruladım. Yapay zekâ, arşiv kayıtlarının hangilerinin kapsam dışı olduğunu tek başına teslim metni hâline getirmez; A-102, A-104, A-105, A-106 ve A-108 kayıtlarını quiz metnine göre eledim ve yalnızca altı sensör özelliğini modelde tuttum. Bu çalışmadan, Autoencoder’da Bottleneck’in normal davranışı sıkıştırdığını, eşik ve model seçiminin doğrulama kümesinde yapılması gerektiğini ve sistem Python’unun sanal ortam paketlerini görmeyebileceğini öğrendim.
